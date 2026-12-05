@@ -124,12 +124,16 @@ func TestGLMMetadata(t *testing.T) {
 	}
 
 	tests := []struct {
-		model string
+		model       string
+		contextSize int
 	}{
-		{"GLM-4.7"},
-		{"GLM-4.5-air"},
-		{"GLM-5-Turbo"},
-		{"GLM-5.1"},
+		{"GLM-4.7", 128000},
+		{"GLM-4.5-air", 128000},
+		{"GLM-5-Turbo", 128000},
+		{"GLM-5.1", 128000},
+		{"GLM-5.4", 1000000},
+		{"glm-5.3", 1000000},
+		{"glm-5.3-flash", 1000000},
 	}
 
 	for _, tt := range tests {
@@ -141,8 +145,8 @@ func TestGLMMetadata(t *testing.T) {
 			if meta.Model != tt.model {
 				t.Errorf("expected model %s, got %s", tt.model, meta.Model)
 			}
-			if meta.ContextSize != 128000 {
-				t.Errorf("expected context size 128000, got %d", meta.ContextSize)
+			if meta.ContextSize != tt.contextSize {
+				t.Errorf("expected context size %d, got %d", tt.contextSize, meta.ContextSize)
 			}
 			if !meta.IsFree {
 				t.Errorf("expected IsFree=true for Coding Plan model, got %v", meta.IsFree)
