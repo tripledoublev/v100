@@ -306,7 +306,7 @@ func DefaultConfig() *Config {
 			},
 			"openai": {
 				Type:         "openai",
-				DefaultModel: "gpt-4o",
+				DefaultModel: "gpt-5.6-terra",
 				BaseURL:      "https://api.openai.com/v1",
 				Auth:         AuthConfig{Env: "OPENAI_API_KEY"},
 			},
@@ -495,7 +495,7 @@ default_model = "gpt-5.4"
 
 [providers.openai]
 type = "openai"
-default_model = "gpt-4o"
+default_model = "gpt-5.6-terra"
 base_url = "https://api.openai.com/v1"
 [providers.openai.auth]
 env = "OPENAI_API_KEY"

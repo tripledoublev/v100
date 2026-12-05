@@ -37,7 +37,7 @@ func NewOpenAIProvider(authEnv, baseURL, model string) (*OpenAIProvider, error) 
 	}
 
 	if model == "" {
-		model = "gpt-4o"
+		model = "gpt-5.6-terra"
 	}
 
 	return &OpenAIProvider{client: newOpenAIClient(apiKey, baseURL), defaultModel: model}, nil
@@ -84,7 +84,10 @@ func (p *OpenAIProvider) Complete(ctx context.Context, req CompleteRequest) (Com
 	if req.GenParams.TopP != nil {
 		oReq.TopP = float32(*req.GenParams.TopP)
 	}
-	if req.GenParams.MaxTokens > 0 {
+	if model == "gpt-5.6-terra" {
+		oReq.ReasoningEffort = "none"
+		oReq.MaxCompletionTokens = req.GenParams.MaxTokens
+	} else if req.GenParams.MaxTokens > 0 {
 		oReq.MaxTokens = req.GenParams.MaxTokens
 	}
 	if len(req.GenParams.StopSequences) > 0 {
@@ -180,6 +183,8 @@ func (p *OpenAIProvider) Metadata(ctx context.Context, model string) (ModelMetad
 	m := ModelMetadata{Model: model, ContextSize: 128000}
 
 	switch {
+	case model == "gpt-5.6-terra":
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1050000, 2, 12
 	case strings.HasPrefix(model, "gpt-4o-mini"):
 		m.CostPer1MIn = 0.15
 		m.CostPer1MOut = 0.60
@@ -203,10 +208,9 @@ func (p *OpenAIProvider) Metadata(ctx context.Context, model string) (ModelMetad
 
 func (p *OpenAIProvider) Models() []ModelInfo {
 	return []ModelInfo{
-		{Name: "gpt-5.4", Description: "flagship — professional work, reasoning + agentic"},
+		{Name: "gpt-5.6-terra", Description: "Tool-capable default for Chat Completions"},
+		{Name: "gpt-5.4", Description: "Professional work and reasoning"},
 		{Name: "gpt-5.4-mini", Description: "fast — efficient, subagents, lighter tasks"},
-		{Name: "gpt-5.3-codex", Description: "powerful — industry-leading coding"},
-		{Name: "gpt-5.3-codex-spark", Description: "ultra-fast — real-time iteration (research preview)"},
 		{Name: "gpt-5.2", Description: "standard — reasoning, agentic workflows"},
 		{Name: "gpt-4o", Description: "standard"},
 		{Name: "gpt-4o-mini", Description: "fast — lightweight"},
@@ -247,7 +251,10 @@ func (p *OpenAIProvider) StreamComplete(ctx context.Context, req CompleteRequest
 	if req.GenParams.TopP != nil {
 		oReq.TopP = float32(*req.GenParams.TopP)
 	}
-	if req.GenParams.MaxTokens > 0 {
+	if model == "gpt-5.6-terra" {
+		oReq.ReasoningEffort = "none"
+		oReq.MaxCompletionTokens = req.GenParams.MaxTokens
+	} else if req.GenParams.MaxTokens > 0 {
 		oReq.MaxTokens = req.GenParams.MaxTokens
 	}
 	if len(req.GenParams.StopSequences) > 0 {
@@ -379,6 +386,11 @@ func estimateCost(model string, input, output int) float64 {
 	// Per-1M token prices (as of early 2025 — approximate)
 	var inPrice, outPrice float64
 	switch model {
+	case "gpt-5.6-terra":
+		inPrice, outPrice = 2, 12
+		if input > 272000 {
+			inPrice, outPrice = 4, 18
+		}
 	case "gpt-4o", "gpt-4o-2024-08-06":
 		inPrice, outPrice = 2.50, 10.00
 	case "gpt-4o-mini", "gpt-4o-mini-2024-07-18":
