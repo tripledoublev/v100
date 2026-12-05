@@ -214,3 +214,11 @@ The repo carries a mix of serious runtime infrastructure, rough-edged experiment
 ## 📄 License
 
 MIT
+
+### Kimi Code subscription
+
+Create a key in the [Kimi Code Console](https://www.kimi.com/code/docs/en/)
+and set `KIMI_CODE_API_KEY` in your environment. Run
+`v100 run --provider kimi --model k3.1-pro`. Access to individual models and
+context limits depends on your plan. The provider uses the overseas Kimi Code
+subscription endpoint with the console key.
