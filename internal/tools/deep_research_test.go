@@ -132,7 +132,7 @@ func TestDeepResearchRunsPerspectiveSubAgentsWithProviderOverrides(t *testing.T)
 		"topic":                 "model plurality",
 		"queries":               []string{"model plurality evidence"},
 		"max_sources":           1,
-		"primary_providers":     []string{"glm", "minimax:MiniMax-M2.7"},
+		"primary_providers":     []string{"glm", "minimax:MiniMax-M4"},
 		"review_providers":      []string{"gemini:gemini-2.5-pro", "codex"},
 		"max_perspective_steps": 3,
 	})
@@ -161,7 +161,7 @@ func TestDeepResearchRunsPerspectiveSubAgentsWithProviderOverrides(t *testing.T)
 		model    string
 	}{
 		{provider: "glm"},
-		{provider: "minimax", model: "MiniMax-M2.7"},
+		{provider: "minimax", model: "MiniMax-M4"},
 		{provider: "gemini", model: "gemini-2.5-pro"},
 		{provider: "codex"},
 	}

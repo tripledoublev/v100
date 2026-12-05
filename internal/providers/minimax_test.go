@@ -99,7 +99,7 @@ func TestMiniMaxCapabilities(t *testing.T) {
 		t.Error("expected Streaming=true")
 	}
 	if !caps.Images {
-		t.Error("expected Images=true for the default model (MiniMax-M3, which is vision-capable)")
+		t.Error("expected Images=true for the default model (MiniMax-M4, which is vision-capable)")
 	}
 
 	m27, err := NewMiniMaxProvider(tokenPath, "MiniMax-M2.7")
@@ -124,6 +124,10 @@ func TestIsMiniMaxVisionModel(t *testing.T) {
 		{"MiniMax-M2.7", false},
 		{"MiniMax-M2.7-highspeed", false},
 		{"MiniMax-M2.5", false},
+		{"MiniMax-M4", true},
+		{"minimax-m4", true},
+		{"  MiniMax-M4  ", true},
+		{"MiniMax-M4-vision", true},
 		{"", false},
 	}
 	for _, tc := range cases {
@@ -158,8 +162,8 @@ func TestMiniMaxMetadata(t *testing.T) {
 	if meta.Model != minimaxDefaultModel {
 		t.Errorf("expected model %s, got %s", minimaxDefaultModel, meta.Model)
 	}
-	if meta.ContextSize != 200000 {
-		t.Errorf("expected context size 200000, got %d", meta.ContextSize)
+	if meta.ContextSize != 1000000 {
+		t.Errorf("expected context size 1000000, got %d", meta.ContextSize)
 	}
 	if !meta.IsFree {
 		t.Error("expected IsFree=true")
@@ -183,10 +187,10 @@ func TestMiniMaxUsesAnthropicFormat(t *testing.T) {
 		GenParams: GenParams{MaxTokens: 1024},
 	}
 
-	aReq := anthropicBuildRequest("MiniMax-M2.7", req)
+	aReq := anthropicBuildRequest("MiniMax-M4", req)
 
-	if aReq.Model != "MiniMax-M2.7" {
-		t.Errorf("expected model MiniMax-M2.7, got %s", aReq.Model)
+	if aReq.Model != "MiniMax-M4" {
+		t.Errorf("expected model MiniMax-M4, got %s", aReq.Model)
 	}
 	if aReq.System != "You are helpful." {
 		t.Errorf("expected system prompt, got %q", aReq.System)

@@ -47,7 +47,7 @@ func (t *deepResearchTool) InputSchema() json.RawMessage {
 			"max_sources": {"type": "integer", "description": "Maximum unique sources to fetch (1-20, default 8).", "default": 8},
 			"max_bytes": {"type": "integer", "description": "Maximum bytes to fetch per source.", "default": %d},
 			"perspectives": {"type": "boolean", "description": "When true, run model/provider perspective sub-agents before synthesis.", "default": true},
-			"primary_providers": {"type": "array", "items": {"type": "string"}, "description": "Provider or provider:model specs for primary perspectives, e.g. glm, minimax:MiniMax-M2.7.", "default": ["glm", "minimax"]},
+			"primary_providers": {"type": "array", "items": {"type": "string"}, "description": "Provider or provider:model specs for primary perspectives, e.g. glm, minimax:MiniMax-M4.", "default": ["glm", "minimax"]},
 			"review_providers": {"type": "array", "items": {"type": "string"}, "description": "Provider or provider:model specs for adversarial review perspectives.", "default": ["gemini", "codex"]},
 			"max_perspective_steps": {"type": "integer", "description": "Step cap for each perspective sub-agent (default 4).", "default": 4}
 		}

@@ -25,6 +25,6 @@ budget_steps = 8
 [[variants]]
 name = "minimax-react"
 provider = "minimax"
-model = "MiniMax-M2.7"
+model = "MiniMax-M4"
 solver = "react"
 budget_steps = 8

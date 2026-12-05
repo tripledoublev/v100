@@ -17,7 +17,7 @@ import (
 
 const (
 	minimaxBaseURL      = "https://api.minimax.io/anthropic/v1/messages"
-	minimaxDefaultModel = "MiniMax-M3"
+	minimaxDefaultModel = "MiniMax-M4"
 )
 
 // MiniMaxProvider implements Provider using MiniMax's Anthropic-compatible
@@ -64,7 +64,8 @@ func (p *MiniMaxProvider) Capabilities() Capabilities {
 
 func isMiniMaxVisionModel(model string) bool {
 	m := strings.ToLower(strings.TrimSpace(model))
-	return m == "minimax-m3" || strings.HasPrefix(m, "minimax-m3-")
+	return m == "minimax-m3" || strings.HasPrefix(m, "minimax-m3-") ||
+		m == "minimax-m3.1-flash" || m == "minimax-m4" || strings.HasPrefix(m, "minimax-m4-")
 }
 
 // accessToken returns a valid access token, refreshing if expired.
@@ -304,19 +305,21 @@ func (p *MiniMaxProvider) Metadata(ctx context.Context, model string) (ModelMeta
 	if model == "" {
 		model = p.defaultModel
 	}
+	contextSize := 200000
+	if isMiniMaxVisionModel(model) {
+		contextSize = 1000000
+	}
 	return ModelMetadata{
 		Model:       model,
-		ContextSize: 200000,
+		ContextSize: contextSize,
 		IsFree:      true, // subscription-backed
 	}, nil
 }
 
 func (p *MiniMaxProvider) Models() []ModelInfo {
 	return []ModelInfo{
-		{Name: "MiniMax-M3", Description: "latest — MiniMax M3, vision-capable"},
-		{Name: "MiniMax-M2.7", Description: "powerful — self-evolving, agent/coding"},
-		{Name: "MiniMax-M2.7-highspeed", Description: "fast — high speed variant"},
-		{Name: "MiniMax-M2.5", Description: "standard — SOTA coding + agents"},
-		{Name: "MiniMax-M2.5-highspeed", Description: "fast — high speed variant"},
+		{Name: "MiniMax-M4", Description: "latest — M4, vision-capable, adaptive thinking"},
+		{Name: "MiniMax-M3.1-Flash", Description: "fast — M3.1 Flash, low latency"},
+		{Name: "MiniMax-M3", Description: "powerful — M3, vision-capable"},
 	}
 }
