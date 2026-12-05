@@ -34,12 +34,12 @@ func geminiCmd() *cobra.Command {
 func runAntigravity(cmd *cobra.Command, args ...string) error {
 	path, err := exec.LookPath("agy")
 	if err != nil {
-		return fmt.Errorf("Antigravity CLI (agy) is required: %w", err)
+		return fmt.Errorf("gemini: Antigravity CLI (agy) is required: %w", err)
 	}
 	child := exec.CommandContext(cmd.Context(), path, args...)
 	child.Stdin, child.Stdout, child.Stderr = cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr()
 	if err := child.Run(); err != nil {
-		return fmt.Errorf("Antigravity CLI: %w", err)
+		return fmt.Errorf("gemini: Antigravity CLI: %w", err)
 	}
 	return nil
 }
