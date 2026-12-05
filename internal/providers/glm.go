@@ -89,7 +89,12 @@ func (p *GLMProvider) Metadata(ctx context.Context, model string) (ModelMetadata
 		model = p.defaultModel
 	}
 
-	m := ModelMetadata{Model: model, ContextSize: 128000, IsFree: true}
+	contextSize := 128000
+	switch strings.ToLower(strings.TrimSpace(model)) {
+	case "glm-5.4", "glm-5.3", "glm-5.3-flash":
+		contextSize = 1000000
+	}
+	m := ModelMetadata{Model: model, ContextSize: contextSize, IsFree: true}
 
 	// For the GLM Coding Plan, all models are part of subscription (no per-token cost)
 	return m, nil
@@ -102,6 +107,7 @@ func (p *GLMProvider) Models() []ModelInfo {
 		{Name: "glm-4.5v", Description: "vision — image/text multimodal reasoning"},
 		{Name: "glm-5.4", Description: "flagship — long-horizon agents"},
 		{Name: "glm-5.3", Description: "flagship — long-horizon agents"},
+		{Name: "glm-5.3-flash", Description: "fast — low-latency coding"},
 		{Name: "glm-5.2", Description: "flagship — long-horizon agents"},
 		{Name: "glm-5.1", Description: "powerful — long-horizon agents"},
 		{Name: "glm-5", Description: "powerful — agentic + coding"},
