@@ -347,6 +347,11 @@ func DefaultConfig() *Config {
 				BaseURL:      "https://api.z.ai/api/coding/paas/v4",
 				Auth:         AuthConfig{Env: "ZHIPU_API_KEY"},
 			},
+			"kimi": {
+				Type:         "kimi",
+				DefaultModel: "k3.1-pro",
+				Auth:         AuthConfig{Env: "KIMI_CODE_API_KEY"},
+			},
 			"mistral": {
 				Type:         "mistral",
 				DefaultModel: "mistral-large-latest",
@@ -533,6 +538,12 @@ default_model = "MiniMax-M2.7"
 base_url = "https://api.minimax.chat/v1"
 [providers.minimax.auth]
 env = "MINIMAX_API_KEY"
+
+[providers.kimi]
+type = "kimi"
+default_model = "k3.1-pro"
+[providers.kimi.auth]
+env = "KIMI_CODE_API_KEY"
 
 [providers.glm]
 type = "glm"

@@ -17,6 +17,7 @@ import (
 type OpenAIProvider struct {
 	client       *openai.Client
 	defaultModel string
+	subscription bool
 }
 
 func newOpenAIClient(apiKey, baseURL string) *openai.Client {
@@ -126,7 +127,7 @@ func (p *OpenAIProvider) Complete(ctx context.Context, req CompleteRequest) (Com
 	}
 
 	// Compute approximate cost (gpt-4o pricing as fallback; callers may override)
-	costUSD := estimateCost(model, resp.Usage.PromptTokens, resp.Usage.CompletionTokens)
+	costUSD := p.completionCost(model, resp.Usage.PromptTokens, resp.Usage.CompletionTokens)
 
 	// Raw response — redact the auth key before storing (key is not in resp, but just to be safe)
 	rawBytes, _ := json.Marshal(resp)
@@ -313,7 +314,7 @@ func (p *OpenAIProvider) StreamComplete(ctx context.Context, req CompleteRequest
 					Usage: Usage{
 						InputTokens:  resp.Usage.PromptTokens,
 						OutputTokens: resp.Usage.CompletionTokens,
-						CostUSD:      estimateCost(model, resp.Usage.PromptTokens, resp.Usage.CompletionTokens),
+						CostUSD:      p.completionCost(model, resp.Usage.PromptTokens, resp.Usage.CompletionTokens),
 					},
 				}
 				return
@@ -372,6 +373,13 @@ func buildOpenAIChatMessages(src []Message) []openai.ChatCompletionMessage {
 		msgs = append(msgs, msg)
 	}
 	return msgs
+}
+
+func (p *OpenAIProvider) completionCost(model string, input, output int) float64 {
+	if p.subscription {
+		return 0
+	}
+	return estimateCost(model, input, output)
 }
 
 // estimateCost returns a rough USD cost estimate.
