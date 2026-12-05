@@ -39,7 +39,9 @@ func TestReactSolverStreaming(t *testing.T) {
 		{Type: providers.StreamToken, Text: "I will "},
 		{Type: providers.StreamToken, Text: "list files."},
 		{Type: providers.StreamToolCallStart, ToolCallID: "tc1", ToolCallName: "fs_list"},
+		{Type: providers.StreamToolCallStart, ToolCallID: "tc2", ToolCallName: "fs_list"},
 		{Type: providers.StreamToolCallDelta, ToolCallID: "tc1", ToolCallArgs: `{"path":`},
+		{Type: providers.StreamToolCallDelta, ToolCallID: "tc2", ToolCallArgs: `{"path":"other"}`},
 		{Type: providers.StreamToolCallDelta, ToolCallID: "tc1", ToolCallArgs: ` "."}`},
 		{Type: providers.StreamDone, Usage: providers.Usage{InputTokens: 10, OutputTokens: 5}},
 	}
@@ -77,9 +79,22 @@ func TestReactSolverStreaming(t *testing.T) {
 	trEvents, _ := ReadAll(trace.Path())
 	hasToken := false
 	hasTCDelta := false
+	var checkedCalls bool
 	for _, ev := range trEvents {
 		if ev.Type == EventModelToken {
 			hasToken = true
+		}
+		if ev.Type == EventModelResp && !checkedCalls {
+			var response struct {
+				ToolCalls []ToolCall `json:"tool_calls"`
+			}
+			if err := json.Unmarshal(ev.Payload, &response); err != nil {
+				t.Fatal(err)
+			}
+			if len(response.ToolCalls) != 2 || response.ToolCalls[0].ArgsJSON != `{"path": "."}` || response.ToolCalls[1].ArgsJSON != `{"path":"other"}` {
+				t.Fatalf("interleaved arguments were not assembled: %+v", response.ToolCalls)
+			}
+			checkedCalls = true
 		}
 		if ev.Type == EventToolCallDelta {
 			hasTCDelta = true
@@ -87,6 +102,9 @@ func TestReactSolverStreaming(t *testing.T) {
 	}
 	if !hasToken {
 		t.Error("expected model.token in trace")
+	}
+	if !checkedCalls {
+		t.Error("expected an assembled tool-call response in trace")
 	}
 	if !hasTCDelta {
 		t.Error("expected tool.call_delta in trace")
@@ -156,5 +174,3 @@ func TestReactSolverStreaming_StripsTextualToolCallXML(t *testing.T) {
 		t.Fatalf("expected extracted fs_list tool call, got %+v", payload.ToolCalls)
 	}
 }
-
-

@@ -216,17 +216,18 @@ func (s *RLMSolver) Solve(ctx context.Context, l *Loop, userInput string) (Solve
 				return SolveResult{}, fmt.Errorf("provider stream: %w", err)
 			}
 
+			callIndexes := make(map[string]int)
 			for ev := range ch {
 				switch ev.Type {
 				case providers.StreamToken:
 					assistantText.WriteString(ev.Text)
 					_, _ = l.emit(EventModelToken, stepID, map[string]string{"text": ev.Text})
 				case providers.StreamToolCallStart:
+					callIndexes[ev.ToolCallID] = len(toolCalls)
 					toolCalls = append(toolCalls, providers.ToolCall{ID: ev.ToolCallID, Name: ev.ToolCallName})
 				case providers.StreamToolCallDelta:
-					if len(toolCalls) > 0 {
-						last := &toolCalls[len(toolCalls)-1]
-						last.Args = append(last.Args, ev.ToolCallArgs...)
+					if idx, ok := callIndexes[ev.ToolCallID]; ok {
+						toolCalls[idx].Args = append(toolCalls[idx].Args, ev.ToolCallArgs...)
 					}
 				case providers.StreamDone:
 					usage = ev.Usage

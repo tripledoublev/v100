@@ -268,6 +268,8 @@ func (p *OpenAIProvider) StreamComplete(ctx context.Context, req CompleteRequest
 		defer close(ch)
 		defer func() { _ = stream.Close() }()
 
+		callIDs := make(map[int]string)
+
 		for {
 			resp, err := stream.Recv()
 			if err != nil {
@@ -291,17 +293,30 @@ func (p *OpenAIProvider) StreamComplete(ctx context.Context, req CompleteRequest
 
 			// Tool call deltas
 			for _, tc := range choice.Delta.ToolCalls {
+				callID := tc.ID
+				if tc.Index != nil {
+					// Subsequent chunks can carry the index without repeating the ID.
+					if callID == "" {
+						callID = callIDs[*tc.Index]
+					} else {
+						callIDs[*tc.Index] = callID
+					}
+				}
+				if callID == "" && (tc.Function.Name != "" || tc.Function.Arguments != "") {
+					ch <- StreamEvent{Type: StreamError, Err: fmt.Errorf("openai: cannot identify streamed tool call")}
+					return
+				}
 				if tc.Function.Name != "" {
 					ch <- StreamEvent{
 						Type:         StreamToolCallStart,
-						ToolCallID:   tc.ID,
+						ToolCallID:   callID,
 						ToolCallName: tc.Function.Name,
 					}
 				}
 				if tc.Function.Arguments != "" {
 					ch <- StreamEvent{
 						Type:         StreamToolCallDelta,
-						ToolCallID:   tc.ID,
+						ToolCallID:   callID,
 						ToolCallArgs: tc.Function.Arguments,
 					}
 				}
