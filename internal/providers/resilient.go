@@ -141,3 +141,11 @@ func (rp *ResilientProvider) HealthStatus() []HealthStatus {
 	}
 	return statuses
 }
+
+// Models lists the primary provider's models. Fallbacks use their own defaults.
+func (rp *ResilientProvider) Models() []ModelInfo {
+	if p, ok := rp.Primary.(ModelLister); ok {
+		return p.Models()
+	}
+	return nil
+}

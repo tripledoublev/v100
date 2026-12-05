@@ -19,7 +19,7 @@ import (
 
 const (
 	codexEndpoint     = "https://chatgpt.com/backend-api/codex/responses"
-	codexDefaultModel = "gpt-5.4"
+	codexDefaultModel = "gpt-6.2-sol"
 )
 
 // CodexProvider implements Provider using the ChatGPT subscription backend.
@@ -661,9 +661,20 @@ func (p *CodexProvider) Metadata(ctx context.Context, model string) (ModelMetada
 	if model == "" {
 		model = p.defaultModel
 	}
+	contextSize := 128000
+	if model == "gpt-6.2-sol" || model == "gpt-6.2-astra" {
+		contextSize = 922000 // documented maximum input
+	}
 	return ModelMetadata{
 		Model:       model,
-		ContextSize: 128000,
+		ContextSize: contextSize,
 		IsFree:      true, // subscription-backed
 	}, nil
+}
+
+func (p *CodexProvider) Models() []ModelInfo {
+	return []ModelInfo{
+		{Name: "gpt-6.2-sol", Description: "General coding and agent work"},
+		{Name: "gpt-6.2-astra", Description: "Complex coding and reasoning (plan-dependent)"},
+	}
 }
