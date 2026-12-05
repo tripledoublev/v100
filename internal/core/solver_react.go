@@ -111,7 +111,7 @@ func (s *ReactSolver) Solve(ctx context.Context, l *Loop, userInput string) (Sol
 		var (
 			assistantText strings.Builder
 			toolCalls     []providers.ToolCall
-			tcMap         map[string]*providers.ToolCall
+			tcMap         map[string]int
 			usage         providers.Usage
 			durMS         int64
 			ttft          int64
@@ -120,7 +120,7 @@ func (s *ReactSolver) Solve(ctx context.Context, l *Loop, userInput string) (Sol
 
 		streamer, isStreamer := l.Provider.(providers.Streamer)
 		if isStreamer && l.Policy != nil && l.Policy.Streaming {
-			tcMap = make(map[string]*providers.ToolCall)
+			tcMap = make(map[string]int)
 			ch, err := streamer.StreamComplete(ctx, providers.CompleteRequest{
 				RunID:     l.Run.ID,
 				StepID:    stepID,
@@ -161,15 +161,14 @@ func (s *ReactSolver) Solve(ctx context.Context, l *Loop, userInput string) (Sol
 						}
 						tc := &providers.ToolCall{ID: ev.ToolCallID, Name: ev.ToolCallName}
 						toolCalls = append(toolCalls, *tc)
-						tcMap[ev.ToolCallID] = &toolCalls[len(toolCalls)-1]
+						tcMap[ev.ToolCallID] = len(toolCalls) - 1
 						_, _ = l.emit(EventToolCall, stepID, ToolCallPayload{
 							CallID: ev.ToolCallID,
 							Name:   ev.ToolCallName,
 						})
 					case providers.StreamToolCallDelta:
-						if tc, ok := tcMap[ev.ToolCallID]; ok {
-							args := string(tc.Args) + ev.ToolCallArgs
-							tc.Args = json.RawMessage(args)
+						if idx, ok := tcMap[ev.ToolCallID]; ok {
+							toolCalls[idx].Args = append(toolCalls[idx].Args, ev.ToolCallArgs...)
 							_, _ = l.emit(EventToolCallDelta, stepID, ToolCallDeltaPayload{
 								CallID: ev.ToolCallID,
 								Delta:  ev.ToolCallArgs,
