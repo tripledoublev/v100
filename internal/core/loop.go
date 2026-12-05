@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -60,10 +61,11 @@ type Loop struct {
 	ended     bool
 	mu        sync.Mutex
 
-	lastToolOK     bool
-	lastToolOutput string
-	lastToolName   string
-	lastToolArgs   string
+	lastToolOK       bool
+	lastToolOutput   string
+	lastToolName     string
+	lastToolArgs     string
+	lastBuildFailure string
 
 	memoryStepID           string
 	memoryStepMessage      string
@@ -697,6 +699,10 @@ func (l *Loop) execToolCall(ctx context.Context, stepID string, tc providers.Too
 	return false, nil
 }
 
+// Match only redirects with a complete destination; a filename beginning
+// with /dev/null still counts as a potential write.
+var benignShellRedirect = regexp.MustCompile(`>>?[ \t]*(?:/dev/null|&[0-9]+)([ \t\r\n;|)]|$)`)
+
 func shouldVerifyBuildAfterTool(tool tools.Tool, args json.RawMessage) bool {
 	if tool == nil || !tool.Effects().MutatesWorkspace {
 		return false
@@ -710,7 +716,7 @@ func shouldVerifyBuildAfterTool(tool tools.Tool, args json.RawMessage) bool {
 	if err := json.Unmarshal(args, &payload); err != nil {
 		return true
 	}
-	cmd := strings.ToLower(payload.Cmd)
+	cmd := strings.ToLower(benignShellRedirect.ReplaceAllString(payload.Cmd, "$1"))
 	mutatingMarkers := []string{
 		">", "tee ", "touch ", "mkdir ", "mv ", "cp ", "rm ",
 		"sed -i", "perl -pi", "git apply", "git checkout", "git merge",
@@ -741,7 +747,7 @@ func toolRequiresNetworkGate(tool tools.Tool, session executor.Session) bool {
 	return true
 }
 
-// verifyBuild runs a background build check and injects an alert if it fails.
+// verifyBuild runs a build check and injects an alert if it fails.
 func (l *Loop) verifyBuild(ctx context.Context, stepID string) error {
 	// Only run if we have a shell tool available or can run commands
 	sh, ok := l.Tools.Get("sh")
@@ -752,8 +758,12 @@ func (l *Loop) verifyBuild(ctx context.Context, stepID string) error {
 	// Run go build ./...
 	args, _ := json.Marshal(map[string]string{"cmd": "go build ./..."})
 	hostWorkspaceDir := l.Run.Dir
-	if l.Mapper != nil && strings.TrimSpace(l.Mapper.HostRoot) != "" {
-		hostWorkspaceDir = l.Mapper.HostRoot
+	var mapper tools.PathTranslator
+	if l.Mapper != nil {
+		mapper = l.Mapper
+		if strings.TrimSpace(l.Mapper.HostRoot) != "" {
+			hostWorkspaceDir = l.Mapper.HostRoot
+		}
 	}
 	res, err := sh.Exec(ctx, tools.ToolCallContext{
 		RunID:            l.Run.ID,
@@ -762,20 +772,26 @@ func (l *Loop) verifyBuild(ctx context.Context, stepID string) error {
 		HostWorkspaceDir: hostWorkspaceDir,
 		StateDir:         l.Run.StateDir,
 		Session:          l.Session,
-		Mapper:           l.Mapper,
+		Mapper:           mapper,
 		Env:              append([]string(nil), l.ToolEnv...),
 		RedactText:       l.redactText,
 	}, args)
 
-	if err == nil && !res.OK {
-		alert := "SYSTEM ALERT: Your last change caused a compilation error:\n\n" + res.Output +
-			"\n\nPlease fix these errors before proceeding."
-		l.Messages = append(l.Messages, providers.Message{
-			Role:    "system",
-			Content: alert,
-		})
-		// We could emit a specific event here if we had one, for now just log/inject
+	if err != nil {
+		return err
 	}
+	if res.OK {
+		l.lastBuildFailure = ""
+		return nil
+	}
+	if res.Output != "" && res.Output == l.lastBuildFailure {
+		return nil
+	}
+	l.lastBuildFailure = res.Output
+	l.Messages = append(l.Messages, providers.Message{
+		Role:    "system",
+		Content: "SYSTEM ALERT: Build verification with `go build ./...` failed:\n\n" + res.Output,
+	})
 	return nil
 }
 

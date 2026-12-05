@@ -26,7 +26,7 @@ func Sh() Tool { return &shTool{} }
 
 func (t *shTool) Name() string { return "sh" }
 func (t *shTool) Description() string {
-	return "Execute a shell command with a timeout. This may read or download external resources and save outputs into the workspace when session/network policy allows it. Commands run with a minimal sanitized environment rather than inheriting the full operator shell env. Use carefully."
+	return "Execute a shell command with a timeout. Commands start at the workspace root. Use relative paths or quote \"$PWD\" for an absolute workspace path. Paths shown as /workspace in tool output are virtual and may not exist in the shell. This may read or download external resources and save outputs into the workspace when session/network policy allows it. Commands run with a minimal sanitized environment rather than inheriting the full operator shell env. Use carefully."
 }
 func (t *shTool) DangerLevel() DangerLevel { return Dangerous }
 func (t *shTool) Effects() ToolEffects {

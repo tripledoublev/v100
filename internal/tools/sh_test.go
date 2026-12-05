@@ -16,6 +16,9 @@ import (
 
 func TestShSanitizesSandboxPaths(t *testing.T) {
 	sourceDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(sourceDir, "file.txt"), []byte("contents"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	session := startHostSession(t, sourceDir)
 	sandboxDir := session.Workspace()
 
@@ -25,7 +28,7 @@ func TestShSanitizesSandboxPaths(t *testing.T) {
 		Mapper:       core.NewPathMapper(sourceDir, sandboxDir),
 	}
 	args, err := json.Marshal(map[string]any{
-		"cmd": "printf '%s' \"$PWD/file.txt\"",
+		"cmd": "test -f ./file.txt && printf '%s' \"$PWD/file.txt\"",
 	})
 	if err != nil {
 		t.Fatal(err)
