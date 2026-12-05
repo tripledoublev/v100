@@ -125,6 +125,7 @@ func TestIsMiniMaxVisionModel(t *testing.T) {
 		{"MiniMax-M2.7-highspeed", false},
 		{"MiniMax-M2.5", false},
 		{"MiniMax-M4", true},
+		{"MiniMax-M3.1-Flash", true},
 		{"minimax-m4", true},
 		{"  MiniMax-M4  ", true},
 		{"MiniMax-M4-vision", true},
@@ -165,6 +166,11 @@ func TestMiniMaxMetadata(t *testing.T) {
 	if meta.ContextSize != 1000000 {
 		t.Errorf("expected context size 1000000, got %d", meta.ContextSize)
 	}
+	legacy, err := p.Metadata(context.Background(), "MiniMax-M2.7")
+	if err != nil || legacy.ContextSize != 200000 {
+		t.Errorf("legacy context = %d, err = %v; want 200000", legacy.ContextSize, err)
+	}
+
 	if !meta.IsFree {
 		t.Error("expected IsFree=true")
 	}
