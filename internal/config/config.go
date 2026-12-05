@@ -327,12 +327,12 @@ func DefaultConfig() *Config {
 			"anthropic": {
 				Fallbacks:    []string{"gemini", "openai"},
 				Type:         "anthropic",
-				DefaultModel: "claude-sonnet-4-20250514",
+				DefaultModel: "claude-sonnet-5-5",
 				Auth:         AuthConfig{Env: "ANTHROPIC_API_KEY"},
 			},
 			"claude": {
 				Type:         "anthropic",
-				DefaultModel: "claude-opus-4-7",
+				DefaultModel: "claude-opus-5-5",
 				Auth:         AuthConfig{Env: "ANTHROPIC_API_KEY"},
 			},
 			"minimax": {
@@ -516,14 +516,14 @@ default_model = "gemini-2.5-flash"
 
 [providers.anthropic]
 type = "anthropic"
-default_model = "claude-sonnet-4-20250514"
+default_model = "claude-sonnet-5-5"
 fallbacks = ["gemini", "openai"]  # automatic failover on errors/429s
 [providers.anthropic.auth]
 env = "ANTHROPIC_API_KEY"
 
 [providers.claude]
 type = "anthropic"
-default_model = "claude-opus-4-7"
+default_model = "claude-opus-5-5"
 [providers.claude.auth]
 env = "ANTHROPIC_API_KEY"
 

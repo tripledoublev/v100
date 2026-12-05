@@ -72,8 +72,8 @@ func TestDefaultConfig(t *testing.T) {
 	if cfg.Providers["claude"].Type != "anthropic" {
 		t.Errorf("expected claude provider alias to use anthropic type, got %s", cfg.Providers["claude"].Type)
 	}
-	if cfg.Providers["claude"].DefaultModel != "claude-opus-4-7" {
-		t.Errorf("expected claude-opus-4-7, got %s", cfg.Providers["claude"].DefaultModel)
+	if cfg.Providers["claude"].DefaultModel != "claude-opus-5-5" {
+		t.Errorf("expected claude-opus-5-5, got %s", cfg.Providers["claude"].DefaultModel)
 	}
 	if cfg.Providers["claude"].Auth.Env != "ANTHROPIC_API_KEY" {
 		t.Errorf("expected claude alias to use ANTHROPIC_API_KEY, got %s", cfg.Providers["claude"].Auth.Env)
@@ -173,7 +173,7 @@ base_url = "http://127.0.0.1:19091/v1"
 
 [providers.anthropic]
 type = "anthropic"
-default_model = "claude-sonnet-4-20250514"
+default_model = "claude-sonnet-5-5"
 [providers.anthropic.auth]
 env = "ANTHROPIC_API_KEY"
 
@@ -419,8 +419,8 @@ func TestDefaultTOMLContainsAnthropic(t *testing.T) {
 	if !contains(toml, "[providers.claude]") {
 		t.Error("default TOML should contain claude provider alias section")
 	}
-	if !contains(toml, `default_model = "claude-opus-4-7"`) {
-		t.Error("default TOML should reference claude-opus-4-7")
+	if !contains(toml, `default_model = "claude-opus-5-5"`) {
+		t.Error("default TOML should reference claude-opus-5-5")
 	}
 	if !contains(toml, "[providers.minimax]") {
 		t.Error("default TOML should contain minimax provider section")

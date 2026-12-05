@@ -17,8 +17,8 @@ import (
 const (
 	anthropicBaseURL      = "https://api.anthropic.com/v1/messages"
 	anthropicVersion      = "2023-06-01"
-	anthropicDefaultModel = "claude-sonnet-4-20250514"
-	claudeDefaultModel    = "claude-opus-4-7"
+	anthropicDefaultModel = "claude-sonnet-5-5"
+	claudeDefaultModel    = "claude-opus-5-5"
 )
 
 // AnthropicProvider implements Provider using the Anthropic Messages API.
@@ -133,6 +133,12 @@ func (p *AnthropicProvider) Metadata(ctx context.Context, model string) (ModelMe
 	m := ModelMetadata{Model: model, ContextSize: 200000}
 
 	switch {
+	case model == "claude-opus-5-5":
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1000000, 4, 20
+	case model == "claude-sonnet-5-5":
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1000000, 2, 10
+	case model == "claude-haiku-5-5":
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1000000, 0.10, 0.50
 	case strings.Contains(model, "opus"):
 		m.CostPer1MIn = 15.00
 		m.CostPer1MOut = 75.00
@@ -149,9 +155,9 @@ func (p *AnthropicProvider) Metadata(ctx context.Context, model string) (ModelMe
 
 func (p *AnthropicProvider) Models() []ModelInfo {
 	return []ModelInfo{
-		{Name: "claude-opus-4-7", Description: "powerful — flagship for agents + coding"},
-		{Name: "claude-sonnet-4-20250514", Description: "standard — speed/intelligence balance"},
-		{Name: "claude-haiku-4-5-20251001", Description: "fast — lowest latency"},
+		{Name: "claude-opus-5-5", Description: "powerful — flagship for agents + coding"},
+		{Name: "claude-sonnet-5-5", Description: "standard — speed/intelligence balance"},
+		{Name: "claude-haiku-5-5", Description: "fast — lowest latency"},
 	}
 }
 
@@ -286,6 +292,12 @@ func anthropicStreamSSE(httpResp *http.Response, model string, ch chan<- StreamE
 func anthropicEstimateCost(model string, input, output int) float64 {
 	var inPrice, outPrice float64
 	switch {
+	case model == "claude-opus-5-5":
+		inPrice, outPrice = 4, 20
+	case model == "claude-sonnet-5-5":
+		inPrice, outPrice = 2, 10
+	case model == "claude-haiku-5-5":
+		inPrice, outPrice = 0.10, 0.50
 	case strings.Contains(model, "opus"):
 		inPrice, outPrice = 15.00, 75.00
 	case strings.Contains(model, "sonnet-3-5"), strings.Contains(model, "sonnet-3.5"):

@@ -295,6 +295,12 @@ func anthropicBuildRequest(model string, req CompleteRequest) anthropicRequest {
 	if len(tools) > 0 {
 		aReq.Tools = tools
 	}
+	// Claude 5.5 uses always-on adaptive thinking and rejects sampling controls.
+	switch model {
+	case "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5":
+		return aReq
+	}
+
 	if req.GenParams.Temperature != nil {
 		aReq.Temperature = req.GenParams.Temperature
 	}
