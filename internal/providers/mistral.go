@@ -8,7 +8,7 @@ import (
 
 const (
 	mistralBaseURL      = "https://api.mistral.ai/v1"
-	mistralDefaultModel = "mistral-large-latest"
+	mistralDefaultModel = "mistral-large-4"
 )
 
 // MistralProvider implements Provider using the Mistral AI API.
@@ -80,6 +80,8 @@ func (p *MistralProvider) Metadata(ctx context.Context, model string) (ModelMeta
 	m := ModelMetadata{Model: model, ContextSize: 128000}
 
 	switch {
+	case model == mistralDefaultModel:
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1000000, 1.36, 4.18
 	case strings.HasPrefix(model, "mistral-large"):
 		m.CostPer1MIn = 2.00
 		m.CostPer1MOut = 6.00
@@ -99,7 +101,7 @@ func (p *MistralProvider) Metadata(ctx context.Context, model string) (ModelMeta
 
 func (p *MistralProvider) Models() []ModelInfo {
 	return []ModelInfo{
-		{Name: "mistral-large-latest", Description: "flagship — complex reasoning, coding, agentic"},
+		{Name: mistralDefaultModel, Description: "Large 4 — multimodal, 1M context (public preview)"},
 		{Name: "mistral-medium-latest", Description: "balanced — good for general tasks"},
 		{Name: "mistral-small-latest", Description: "fast — efficient for lighter tasks"},
 		{Name: "mistral-tiny-latest", Description: "ultra-fast — simple tasks, batch"},
@@ -110,6 +112,8 @@ func (p *MistralProvider) Models() []ModelInfo {
 func estimateMistralCost(model string, input, output int) float64 {
 	var inPrice, outPrice float64
 	switch {
+	case model == mistralDefaultModel:
+		inPrice, outPrice = 1.36, 4.18
 	case strings.HasPrefix(model, "mistral-large"):
 		inPrice, outPrice = 2.00, 6.00
 	case strings.HasPrefix(model, "mistral-medium"):

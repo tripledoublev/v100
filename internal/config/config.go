@@ -349,7 +349,7 @@ func DefaultConfig() *Config {
 			},
 			"mistral": {
 				Type:         "mistral",
-				DefaultModel: "mistral-large-latest",
+				DefaultModel: "mistral-large-4",
 				BaseURL:      "https://api.mistral.ai/v1",
 				Auth:         AuthConfig{Env: "MISTRAL_API_KEY"},
 			},
@@ -540,6 +540,12 @@ default_model = "GLM-5.4"
 base_url = "https://api.z.ai/api/coding/paas/v4"
 [providers.glm.auth]
 env = "ZHIPU_API_KEY"
+
+[providers.mistral]
+type = "mistral"
+default_model = "mistral-large-4"
+[providers.mistral.auth]
+env = "MISTRAL_API_KEY"
 
 [embedding]
 provider = "ollama"
