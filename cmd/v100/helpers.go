@@ -1773,7 +1773,7 @@ func normalizeCodexModelOverride(model string) (string, bool) {
 	}
 	switch strings.ToLower(model) {
 	case "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-5.3-codex":
-		return "gpt-5.4", true
+		return "gpt-6.2-sol", true
 	default:
 		return model, false
 	}

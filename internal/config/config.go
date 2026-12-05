@@ -302,7 +302,7 @@ func DefaultConfig() *Config {
 			},
 			"codex": {
 				Type:         "codex",
-				DefaultModel: "gpt-5.4",
+				DefaultModel: "gpt-6.2-sol",
 			},
 			"openai": {
 				Type:         "openai",
@@ -491,7 +491,7 @@ type = "smartrouter"
 
 [providers.codex]
 type = "codex"
-default_model = "gpt-5.4"
+default_model = "gpt-6.2-sol"
 
 [providers.openai]
 type = "openai"

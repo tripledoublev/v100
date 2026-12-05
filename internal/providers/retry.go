@@ -211,3 +211,11 @@ func retryAfterFromHeader(v string) time.Duration {
 	}
 	return 0
 }
+
+// Models exposes the inner provider's model catalog through retry middleware.
+func (rp *RetryProvider) Models() []ModelInfo {
+	if p, ok := rp.inner.(ModelLister); ok {
+		return p.Models()
+	}
+	return nil
+}
