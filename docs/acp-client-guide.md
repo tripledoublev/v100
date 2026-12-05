@@ -352,3 +352,15 @@ terminates the ACP server process.
 | `-32004` | Session closing |
 | `-32020` | Provider configuration error |
 | `-32021` | Invalid session config |
+
+## Google AI subscriptions
+
+Google moved consumer Gemini Code Assist and Gemini CLI subscriptions to
+[Antigravity](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals).
+Install Antigravity CLI and sign in with your subscription account. Use
+`v100 gemini models` to list the models enabled for that account and
+`v100 gemini --model MODEL_ID` to start an interactive sandboxed session.
+
+Antigravity runs the session and manages its credentials, tools, permissions,
+and quota. The existing `v100 run --provider gemini` configuration still uses
+the legacy Code Assist provider.
