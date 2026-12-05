@@ -8,7 +8,7 @@ import (
 
 const (
 	mistralBaseURL      = "https://api.mistral.ai/v1"
-	mistralDefaultModel = "mistral-large-4"
+	mistralDefaultModel = "mistral-small-latest"
 )
 
 // MistralProvider implements Provider using the Mistral AI API.
@@ -80,7 +80,7 @@ func (p *MistralProvider) Metadata(ctx context.Context, model string) (ModelMeta
 	m := ModelMetadata{Model: model, ContextSize: 128000}
 
 	switch {
-	case model == mistralDefaultModel:
+	case model == "mistral-large-4":
 		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 1000000, 1.36, 4.18
 	case strings.HasPrefix(model, "mistral-large"):
 		m.CostPer1MIn = 2.00
@@ -88,6 +88,8 @@ func (p *MistralProvider) Metadata(ctx context.Context, model string) (ModelMeta
 	case strings.HasPrefix(model, "mistral-medium"):
 		m.CostPer1MIn = 0.80
 		m.CostPer1MOut = 2.40
+	case model == mistralDefaultModel || model == "mistral-small-2603":
+		m.ContextSize, m.CostPer1MIn, m.CostPer1MOut = 256000, 0.15, 0.60
 	case strings.HasPrefix(model, "mistral-small"):
 		m.CostPer1MIn = 0.20
 		m.CostPer1MOut = 0.60
@@ -101,9 +103,9 @@ func (p *MistralProvider) Metadata(ctx context.Context, model string) (ModelMeta
 
 func (p *MistralProvider) Models() []ModelInfo {
 	return []ModelInfo{
-		{Name: mistralDefaultModel, Description: "Large 4 — multimodal, 1M context (public preview)"},
+		{Name: "mistral-large-4", Description: "Large 4 — multimodal, 1M context (public preview)"},
 		{Name: "mistral-medium-latest", Description: "balanced — good for general tasks"},
-		{Name: "mistral-small-latest", Description: "fast — efficient for lighter tasks"},
+		{Name: mistralDefaultModel, Description: "Small 4 — multimodal, 256K context"},
 		{Name: "mistral-tiny-latest", Description: "ultra-fast — simple tasks, batch"},
 	}
 }
@@ -112,12 +114,14 @@ func (p *MistralProvider) Models() []ModelInfo {
 func estimateMistralCost(model string, input, output int) float64 {
 	var inPrice, outPrice float64
 	switch {
-	case model == mistralDefaultModel:
+	case model == "mistral-large-4":
 		inPrice, outPrice = 1.36, 4.18
 	case strings.HasPrefix(model, "mistral-large"):
 		inPrice, outPrice = 2.00, 6.00
 	case strings.HasPrefix(model, "mistral-medium"):
 		inPrice, outPrice = 0.80, 2.40
+	case model == mistralDefaultModel || model == "mistral-small-2603":
+		inPrice, outPrice = 0.15, 0.60
 	case strings.HasPrefix(model, "mistral-small"):
 		inPrice, outPrice = 0.20, 0.60
 	case strings.HasPrefix(model, "mistral-tiny"):

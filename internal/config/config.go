@@ -349,7 +349,7 @@ func DefaultConfig() *Config {
 			},
 			"mistral": {
 				Type:         "mistral",
-				DefaultModel: "mistral-large-4",
+				DefaultModel: "mistral-small-latest",
 				BaseURL:      "https://api.mistral.ai/v1",
 				Auth:         AuthConfig{Env: "MISTRAL_API_KEY"},
 			},
@@ -543,7 +543,7 @@ env = "ZHIPU_API_KEY"
 
 [providers.mistral]
 type = "mistral"
-default_model = "mistral-large-4"
+default_model = "mistral-small-latest"
 [providers.mistral.auth]
 env = "MISTRAL_API_KEY"
 
