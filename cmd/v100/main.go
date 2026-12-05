@@ -44,6 +44,7 @@ func rootCmd() *cobra.Command {
 		wakeCmd(&cfgPath),
 		toolsCmd(&cfgPath),
 		providersCmd(&cfgPath),
+		geminiCmd(),
 		agentsCmd(&cfgPath),
 		memoryCmd(&cfgPath),
 		updateCmd(),
