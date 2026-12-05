@@ -86,8 +86,8 @@ func TestDefaultConfig(t *testing.T) {
 	if cfg.Providers["minimax"].Type != "minimax" {
 		t.Errorf("expected type minimax, got %s", cfg.Providers["minimax"].Type)
 	}
-	if cfg.Providers["minimax"].DefaultModel != "MiniMax-M2.7" {
-		t.Errorf("expected MiniMax-M2.7, got %s", cfg.Providers["minimax"].DefaultModel)
+	if cfg.Providers["minimax"].DefaultModel != "MiniMax-M4" {
+		t.Errorf("expected MiniMax-M4, got %s", cfg.Providers["minimax"].DefaultModel)
 	}
 
 	// Check that llamacpp provider exists in defaults
@@ -425,8 +425,8 @@ func TestDefaultTOMLContainsAnthropic(t *testing.T) {
 	if !contains(toml, "[providers.minimax]") {
 		t.Error("default TOML should contain minimax provider section")
 	}
-	if !contains(toml, "MiniMax-M2.7") {
-		t.Error("default TOML should reference MiniMax-M2.7 model")
+	if !contains(toml, "MiniMax-M4") {
+		t.Error("default TOML should reference MiniMax-M4 model")
 	}
 	if !contains(toml, "[providers.llamacpp]") {
 		t.Error("default TOML should contain llamacpp provider section")
