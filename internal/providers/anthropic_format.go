@@ -295,6 +295,9 @@ func anthropicBuildRequest(model string, req CompleteRequest) anthropicRequest {
 	if len(tools) > 0 {
 		aReq.Tools = tools
 	}
+	if len(req.GenParams.StopSequences) > 0 {
+		aReq.StopSequences = req.GenParams.StopSequences
+	}
 	// Claude 5.5 uses always-on adaptive thinking and rejects sampling controls.
 	switch model {
 	case "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5":
@@ -309,9 +312,6 @@ func anthropicBuildRequest(model string, req CompleteRequest) anthropicRequest {
 	}
 	if req.GenParams.TopK != nil {
 		aReq.TopK = req.GenParams.TopK
-	}
-	if len(req.GenParams.StopSequences) > 0 {
-		aReq.StopSequences = req.GenParams.StopSequences
 	}
 	return aReq
 }
