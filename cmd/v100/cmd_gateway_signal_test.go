@@ -747,6 +747,52 @@ func TestSignalSharedAccountDoesNotAckFailedPrompt(t *testing.T) {
 	}
 }
 
+type bufferedPipeConn struct {
+	r *os.File
+	w *os.File
+}
+
+type bufferedPipeAddr struct{}
+
+func (bufferedPipeAddr) Network() string { return "pipe" }
+func (bufferedPipeAddr) String() string  { return "pipe" }
+
+func (c *bufferedPipeConn) Read(b []byte) (int, error)  { return c.r.Read(b) }
+func (c *bufferedPipeConn) Write(b []byte) (int, error) { return c.w.Write(b) }
+func (c *bufferedPipeConn) Close() error                { return errors.Join(c.w.Close(), c.r.Close()) }
+func (c *bufferedPipeConn) LocalAddr() net.Addr         { return bufferedPipeAddr{} }
+func (c *bufferedPipeConn) RemoteAddr() net.Addr        { return bufferedPipeAddr{} }
+func (c *bufferedPipeConn) SetDeadline(t time.Time) error {
+	return errors.Join(c.r.SetDeadline(t), c.w.SetDeadline(t))
+}
+func (c *bufferedPipeConn) SetReadDeadline(t time.Time) error  { return c.r.SetReadDeadline(t) }
+func (c *bufferedPipeConn) SetWriteDeadline(t time.Time) error { return c.w.SetWriteDeadline(t) }
+
+// newBufferedTestConnPair returns a pair of OS-pipe-backed net.Conns.
+// Unlike net.Pipe, writes are kernel-buffered so json.Encoder's trailing
+// newline cannot deadlock when a peer's json.Decoder stops at the closing
+// brace before consuming the newline.
+func newBufferedTestConnPair(t *testing.T) (net.Conn, net.Conn) {
+	t.Helper()
+	aToBR, aToBW, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	bToAR, bToAW, err := os.Pipe()
+	if err != nil {
+		_ = aToBR.Close()
+		_ = aToBW.Close()
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	a := &bufferedPipeConn{r: bToAR, w: aToBW}
+	b := &bufferedPipeConn{r: aToBR, w: bToAW}
+	t.Cleanup(func() {
+		_ = a.Close()
+		_ = b.Close()
+	})
+	return a, b
+}
+
 func TestSignalControlSendFormatsAndTracesGatewaySystemMessage(t *testing.T) {
 	store, err := signalstate.OpenDefault(filepath.Join(t.TempDir(), "signal-state.json"))
 	if err != nil {
@@ -765,7 +811,7 @@ func TestSignalControlSendFormatsAndTracesGatewaySystemMessage(t *testing.T) {
 		},
 		rpc: rpc, cli: cli, state: store,
 	}
-	serverConn, clientConn := net.Pipe()
+	serverConn, clientConn := newBufferedTestConnPair(t)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -979,7 +1025,7 @@ func TestRedactSignalAccountError(t *testing.T) {
 }
 
 func TestSignalJSONRPCReceive(t *testing.T) {
-	clientConn, serverConn := net.Pipe()
+	clientConn, serverConn := newBufferedTestConnPair(t)
 	defer func() { _ = clientConn.Close() }()
 	defer func() { _ = serverConn.Close() }()
 	rpc := &signalJSONRPC{conn: clientConn, account: "+15145551234"}
@@ -1029,7 +1075,7 @@ func TestSignalJSONRPCReceive(t *testing.T) {
 }
 
 func TestSignalJSONRPCReceiveLargePayload(t *testing.T) {
-	clientConn, serverConn := net.Pipe()
+	clientConn, serverConn := newBufferedTestConnPair(t)
 	defer func() { _ = clientConn.Close() }()
 	defer func() { _ = serverConn.Close() }()
 	rpc := &signalJSONRPC{conn: clientConn, account: "+15145551234"}
@@ -1353,7 +1399,7 @@ func TestSignalControlPromptResumesPersistedSession(t *testing.T) {
 		},
 		rpc: &fakeSignalRPC{}, cli: cli, state: store,
 	}
-	serverConn, clientConn := net.Pipe()
+	serverConn, clientConn := newBufferedTestConnPair(t)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
